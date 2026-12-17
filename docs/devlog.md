@@ -44,7 +44,7 @@ Template
 - Answer the open questions: punctual share, key uniqueness, missing directions, the 3 operators
 - Check whether the monthly files have the same columns, then write a download script for them
 
-**Commits:**
+**Commits:** `88ca670` Finished the raw exploratory step | `d28da67` Added the data model to the docs | `dc4f59c`Added the devlog to the docs
 
 ## 2026-12-14: First look at the raw data
 
