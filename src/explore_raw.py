@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DEFAULT_FILE = Path("data/raw/punctuality_d-1.csv")
+DEFAULT_FILE = Path("data/raw/ruwe-gegevens-van-stiptheid-d-1.csv")
 LATE_THRESHOLD_S = 360  # Infrabel: punctual = less than 6 minutes late
 
 # Set a value to force a column name, e.g. "delay_arr": "Vertraging bij aankomst".
