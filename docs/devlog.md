@@ -30,21 +30,26 @@ Template
 **Did**
 - Wrote the findings section of `notebooks/01_first_look.ipynb`
 - Rewrote `docs/data-model.md` around the real export: column dictionary (Dutch → short English names), ERD and verification table
+- Added notebook cells answering the open questions (punctual share, key uniqueness, first/last stops, operators, earliest arrival, missing directions)
+- Added `src/columns.py` (one mapping for both naming styles) and `src/download_monthly.py` (list, download and column check for monthly files)
 
 **Found / learned**
 - The export uses Dutch column labels, not the short codes I expected, and has no stop ID: stops are identified by name only
 - Delay = actual − planned, in seconds (checked by hand on two rows)
 - Trains cross midnight, so timestamps must come from each event's own date + time columns
+- The monthly files (since Jan 2014) have the same structure as D-1 but use short codes (`DELAY_ARR`) instead of Dutch labels, and add a stop ID (`PTCAR_NO`)
 
 **Decisions**
 - Use short English column names in code after cleaning, with the mapping documented in `data-model.md`
 - Report the median and the share of punctual trains, not the mean: delays are strongly right-skewed
+- Use the monthly files for all further analysis: more history, and they include a stop ID
 
 **Next**
-- Answer the open questions: punctual share, key uniqueness, missing directions, the 3 operators
-- Check whether the monthly files have the same columns, then write a download script for them
+- Run the open-question cells and write the answers into the findings
+- Download a few months and confirm the columns with `--check`
+- Write the cleaning script: combine monthly files, short names, parsed timestamps, late flag
 
-**Commits:** `88ca670` Finished the raw exploratory step | `d28da67` Added the data model to the docs | `dc4f59c`Added the devlog to the docs
+**Commits:**
 
 ## 2026-12-14: First look at the raw data
 
