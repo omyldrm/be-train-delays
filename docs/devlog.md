@@ -25,6 +25,32 @@ Template
 **Commits:**
 -->
 
+## 2026-12-17: Open questions answered
+
+**Did**
+- Ran the open-question cells in `01_first_look.ipynb` and wrote an answer under each one
+- Rewrote the Findings cell and updated the verification table in `docs/data-model.md`
+
+**Found / learned**
+- 91.8% of arrivals punctual (< 6 min); 90.4% at each train's last stop
+- 3 operators: SNCB/NMBS (98.7% of rows), THI-FACT (likely Eurostar ex-Thalys) and EURSLEEPER (night train to Prague)
+- (date, train, stop) is not quite unique: one train passes WEZEMAAL twice, so the key needs the planned time
+- 308 trains have no first stop and 313 no last stop, mostly international trains starting or ending abroad
+- Missing directions only affect `P` and `EXTRA` trains
+- The 19.5-min-early arrival was a night train skipping 18 minutes of timetable slack: large early values reflect slack, not speed
+- The delay column doesn't always match the times (train 453 at EKEREN: +104 s by the times, −856 s in the column)
+
+**Decisions**
+- Focus on SNCB/NMBS trains for domestic punctuality
+- Add the planned time to the stop-event key
+
+**Next**
+- Download several months and confirm the monthly columns with `--check`
+- Recompute delays from the times and count mismatches
+- Write the cleaning script
+
+**Commits:**
+
 ## 2026-12-17: First-look findings and data model
 
 **Did**
@@ -46,8 +72,6 @@ Template
 
 **Next**
 - Run the open-question cells and write the answers into the findings
-- Download a few months and confirm the columns with `--check`
-- Write the cleaning script: combine monthly files, short names, parsed timestamps, late flag
 
 **Commits:**
 
