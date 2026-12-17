@@ -4,7 +4,7 @@
 
 | Dataset (Infrabel Open Data) | Portal ID | Grain | Status |
 |---|---|---|---|
-| Raw punctuality data D-1 | `ruwe-gegevens-van-stiptheid-d-1` | 1 row = 1 train at 1 stop, yesterday | ✅ explored in `notebooks/01_first_look.ipynb` |
+| Raw punctuality data D-1 | `ruwe-gegevens-van-stiptheid-d-1` | 1 row = 1 train at 1 stop, yesterday | explored in `notebooks/01_first_look.ipynb` |
 | Monthly raw punctuality files | `stiptheid-gegevens-maandelijksebestanden` | same, 1 CSV per month since Jan 2014 | same structure as D-1, but short-code column names and one extra column `PTCAR_NO` (stop ID) |
 | Operational points of the network | `operationele-punten-van-het-netwerk` | 1 row = 1 station/junction, with coordinates | later: for maps |
 
@@ -95,7 +95,7 @@ erDiagram
 ## Rules
 
 - **Train run** = (`departure_date`, `train_no`). Train numbers repeat every day.
-- **Stop event** = (`departure_date`, `train_no`, `stop_name`). ❓ Uniqueness not checked yet.
+- **Stop event** = (`departure_date`, `train_no`, `stop_name`). Uniqueness not checked yet.
 - **Delay** = actual − planned, in seconds. Negative = early.
 - **Punctual** = arrival delay < 360 s (6 min), Infrabel's definition.
 - **First stop:** no arrival columns. **Last stop:** no departure columns.
@@ -103,21 +103,20 @@ erDiagram
 
 ## Verification status
 
-✅ checked in real data · ❓ not yet checked · ❌ assumption turned out wrong
 
 | Item | Status | Evidence / notes |
 |---|---|---|
-| Column names | ✅ | 18 Dutch labels, listed above (`01_first_look`) |
-| Short codes like `DELAY_ARR` | ✅ | used by the monthly files (dataset metadata); the D-1 export uses Dutch labels |
-| Stop ID column | ✅ / ❌ | `PTCAR_NO` exists in the monthly files; missing from the D-1 export |
-| Date / time formats | ✅ | `YYYY-MM-DD`, `HH:MM:SS`; planned times whole minutes |
-| Delay unit and sign | ✅ | seconds, actual − planned (checked on rows 0–1 by hand) |
-| Trains cross midnight | ✅ | one `departure_date`, planned dates span 11–12 Dec |
-| Fully duplicated rows | ✅ | 0 |
-| Missing arrivals = first stops | ❓ | counts are consistent (3,578 rows); not checked row by row |
-| Stop-event key unique | ❓ | `df.duplicated(["Datum van vertrek","Treinnummer","Naam van de halte"]).sum()` |
-| Every run has exactly one first stop | ❓ | 3,886 train numbers vs. 3,578 rows without arrival |
-| Missing direction | ❓ | 4,038 rows; seen on a `P` train |
-| The 3 operators | ❓ | `df["Spoorwegoperatoren"].value_counts()` |
-| Monthly files have the same columns | ✅ (metadata) | same order and meaning, codes instead of labels, + `PTCAR_NO`. Confirm on a real file with `python src/download_monthly.py --check` |
-| `stop_id` joins to operational points | ❓ | `PTCAR_NO` = `ptcarid`? check % matched |
+| Column names | CHECKED | 18 Dutch labels, listed above (`01_first_look`) |
+| Short codes like `DELAY_ARR` | CHECKED | used by the monthly files (dataset metadata); the D-1 export uses Dutch labels |
+| Stop ID column | CHECKED / ASSUMED WRONG | `PTCAR_NO` exists in the monthly files; missing from the D-1 export |
+| Date / time formats | CHECKED| `YYYY-MM-DD`, `HH:MM:SS`; planned times whole minutes |
+| Delay unit and sign | CHECKED| seconds, actual − planned (checked on rows 0–1 by hand) |
+| Trains cross midnight | CHECKED| one `departure_date`, planned dates span 11–12 Dec |
+| Fully duplicated rows | CHECKED | 0 |
+| Missing arrivals = first stops | NOT YET CHECKED | counts are consistent (3,578 rows); not checked row by row |
+| Stop-event key unique | NOT YET CHECKED  | `df.duplicated(["Datum van vertrek","Treinnummer","Naam van de halte"]).sum()` |
+| Every run has exactly one first stop | NOT YET CHECKED  | 3,886 train numbers vs. 3,578 rows without arrival |
+| Missing direction | NOT YET CHECKED  | 4,038 rows; seen on a `P` train |
+| The 3 operators | NOT YET CHECKED  | `df["Spoorwegoperatoren"].value_counts()` |
+| Monthly files have the same columns | CHECKED (metadata) | same order and meaning, codes instead of labels, + `PTCAR_NO`. Confirm on a real file with `python src/download_monthly.py --check` |
+| `stop_id` joins to operational points | NOT YET CHECKED  | `PTCAR_NO` = `ptcarid`? check % matched |
