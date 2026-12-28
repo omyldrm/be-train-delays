@@ -25,37 +25,35 @@ Template
 **Commits:**
 -->
 
-## 2026-12-28: First monthly file
+## 2026-12-28: First monthly file and cleaning script
 
 **Did**
-- Created the branch `feature/monthly-data` from `dev`
-- Downloaded the first monthly file, November 2026, with `src/download_monthly.py` (337.4 MB)
-- Compared its columns with the D-1 export using `--check`
-- Started `notebooks/02_monthly_data.ipynb` to check columns, date and time formats, completeness and the new columns
+- Downloaded the first monthly file, November 2026 (337.4 MB), and compared its columns with the D-1 export using `--check`
+- Added `notebooks/02_monthly_data.ipynb`: columns, date and time formats, completeness, new columns and delay mismatches
+- Added `src/clean.py`: parses timestamps, recomputes delays, adds a late flag and stop order, and saves one Parquet file per month
+- Updated the README (setup steps, structure, roadmap) and the data model
 
 **Found / learned**
-- The monthly file has 22 columns, not the 20 listed in the dataset metadata
-- All 18 D-1 columns are in the monthly file, so the mapping in `src/columns.py` works on real data
-- `PTCAR_NO` (stop ID) only exists in the monthly files, as expected
-- Three columns were not documented yet: `CIRC_TYP`, `OP1_COD` and `THOP1_COD`
-- Date and time formats: _fill in after part 2 of the notebook_
-- Days and rows in the month: _fill in after part 3_
-- Meaning of the new columns: _fill in after part 4_
+- The monthly file has 22 columns, not the 20 in the dataset metadata. New: `CIRC_TYP`, `OP1_COD` and `THOP1_COD`
+- All 18 D-1 columns are in the monthly file, plus `PTCAR_NO` (stop ID)
+- November 2026 is complete: 30 days, 1,996,546 rows
+- After cleaning (SNCB/NMBS only): 1,965,362 rows and 101,916 train runs
+- 90.7% of arrivals punctual (< 6 min), using the recomputed delay
+- The delay column differs from the times on 7.20% of arrivals, so train 453 at EKEREN was not a one-off
 
 **Decisions**
-- Explore one month fully before downloading more
-- New columns, keep or drop: _fill in_
+- Save each month as Parquet: smaller (49.5 MB instead of 337.4 MB) and dates keep their type
+- Keep Infrabel's delay column next to the recomputed one until the mismatch is explained
+- A first stop has no arrival, so its late flag is empty, not "on time"
+- Skip the three new columns in the clean data for now
 
 **Problems**
 - `ModuleNotFoundError: No module named 'pandas'`: the venv wasn't active. Fixed with `source .venv/Scripts/activate`
 
 **Next**
-- Add the new columns to `src/columns.py` and `docs/data-model.md`
-- Write `src/clean.py`: parse timestamps, recompute delays from the times, add a late flag (>= 6 min)
-- Count how often the recomputed delay differs from the delay column
-- Decide how to store several months (idea: one Parquet file per month, queried with DuckDB)
-
-**Commits:** _add after committing_
+- Find out why the delays differ and choose which one `is_late` uses
+- Find out what `CIRC_TYP` means
+- Download more months
 
 ## 2026-12-17: Open questions answered
 
