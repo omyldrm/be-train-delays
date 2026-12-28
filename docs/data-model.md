@@ -5,7 +5,7 @@
 | Dataset (Infrabel Open Data) | Portal ID | Grain | Status |
 |---|---|---|---|
 | Raw punctuality data D-1 | `ruwe-gegevens-van-stiptheid-d-1` | 1 row = 1 train at 1 stop, yesterday | ✅ explored in `notebooks/01_first_look.ipynb` |
-| Monthly raw punctuality files | `stiptheid-gegevens-maandelijksebestanden` | same, 1 CSV per month since Jan 2014 | same structure as D-1, but short-code column names and one extra column `PTCAR_NO` (stop ID) |
+| Monthly raw punctuality files | `stiptheid-gegevens-maandelijksebestanden` | same, 1 CSV per month since Jan 2014 | same structure as D-1, but short-code column names and 4 extra columns: `PTCAR_NO` (stop ID), `CIRC_TYP`, `OP1_COD`, `THOP1_COD` |
 | Operational points of the network | `operationele-punten-van-het-netwerk` | 1 row = 1 station/junction, with coordinates | later: for maps |
 
 The punctuality export is **one flat table**: each row is a stop event, and train, relation and operator details repeat on every row. The ERD below is the logical model hidden inside it.
@@ -35,6 +35,7 @@ Short English names are what the code uses after cleaning. The mapping lives in 
 | 15 | Datum van geplande vertrek | `PLANNED_DATE_DEP` | `planned_dep_date` | text | `2026-12-12` | |
 | 16 | Datum van reële aankomst | `REAL_DATE_ARR` | `actual_arr_date` | text | `2026-12-11` | |
 | 17 | Datum van reële vertrek | `REAL_DATE_DEP` | `actual_dep_date` | text | `2026-12-12` | |
+| – | *(not in D-1)* | `CIRC_TYP`, `OP1_COD`, `THOP1_COD` | – | text | | only in monthly files, meaning not documented; skipped by `src/clean.py`, see `02_monthly_data` |
 
 ## ERD
 
@@ -113,7 +114,7 @@ erDiagram
 | Stop ID column | ✅ / ❌ | `PTCAR_NO` exists in the monthly files; missing from the D-1 export |
 | Date / time formats | ✅ | `YYYY-MM-DD`, `HH:MM:SS`; planned times nearly always whole minutes (exception: 19:00:37) |
 | Delay unit and sign | ✅ | seconds, actual − planned (checked by hand on several rows) |
-| Delay column matches the time columns | ❌ | train 453 at EKEREN: times give +104 s, column says −856 s. Count mismatches next |
+| Delay column matches the time columns | ❌ | train 453 at EKEREN: times give +104 s, column says −856 s. In Nov 2026, 7.20% of arrivals differ; cause not known yet |
 | Trains cross midnight | ✅ | one `departure_date`, planned dates span 11–12 Dec |
 | Fully duplicated rows | ✅ | 0 |
 | Missing arrivals = first stops | ✅ | max. 1 row without arrival and 1 without departure per train; no row lacks both |
@@ -121,5 +122,5 @@ erDiagram
 | Every run has a first and last stop | ❌ | 308 trains without first stop, 313 without last stop; mostly international (`EURST`, `INT`, `IC 33`, `S41-1`). Domestic cases (`L 41`, `L 42`) unexplained |
 | Missing direction | ✅ | only relations `P` and `EXTRA`, 100% of their rows |
 | The 3 operators | ✅ | SNCB/NMBS 3,814 trains, THI-FACT 70, EURSLEEPER 2 |
-| Monthly files have the same columns | ✅ (metadata) | same order and meaning, codes instead of labels, + `PTCAR_NO`. Confirm on a real file with `python src/download_monthly.py --check` |
+| Monthly files have the same columns | ✅ | checked on Nov 2026: all 18 D-1 columns + `PTCAR_NO`, and 3 undocumented ones: `CIRC_TYP`, `OP1_COD`, `THOP1_COD` |
 | `stop_id` joins to operational points | ❓ | `PTCAR_NO` = `ptcarid`? check % matched |

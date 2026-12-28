@@ -1,7 +1,7 @@
 """Column names for Infrabel's raw punctuality data.
 
 The same data comes with two naming styles:
-  * monthly files: short codes, e.g. DELAY_ARR  (20 columns, includes PTCAR_NO)
+  * monthly files: short codes, e.g. DELAY_ARR  (22 columns: PTCAR_NO, plus 3 we skip)
   * D-1 export:    Dutch labels, e.g. "Vertraging bij aankomst"  (18 columns, no stop ID)
 
 COLUMNS maps both to one short English name that the rest of the code uses.
